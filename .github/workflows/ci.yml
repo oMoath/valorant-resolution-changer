@@ -38,7 +38,7 @@ jobs:
       - name: Build (release)
         run: cargo build --release --locked
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: valorant-resolution-changer-${{ github.sha }}
           path: target/release/valorant-resolution-changer.exe
