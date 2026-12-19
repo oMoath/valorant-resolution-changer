@@ -1,0 +1,47 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please check the **Help** tab in the app and existing issues first.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown in the footer and in the About tab.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 23H2"
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and driver version
+      placeholder: "NVIDIA RTX 4070, driver 566.36"
+  - type: input
+    id: resolutions
+    attributes:
+      label: Native and stretched resolution
+      placeholder: "1920x1080 → 1440x1080"
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Paste the end of `valorant-resolution-changer.log`. Open it from **About › Open data folder**.
+      render: text

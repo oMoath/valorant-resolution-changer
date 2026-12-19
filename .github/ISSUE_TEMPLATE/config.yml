@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Help and FAQ
+    url: https://github.com/oMoath/valorant-resolution-changer#troubleshooting
+    about: Common problems such as "Resolution not found" and black bars.
