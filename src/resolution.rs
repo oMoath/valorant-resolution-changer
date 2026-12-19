@@ -80,8 +80,7 @@ pub fn is_preset_key(key: &str) -> bool {
     QUICK_LIST.iter().any(|r| r.key() == key)
 }
 
-/// Turns Arabic-Indic digits (٠-٩ and ۰-۹) into 0-9. The Python version
-/// accepted them, so this one does too.
+/// Turns Arabic-Indic digits (٠-٩ and ۰-۹) into 0-9, so typing them works.
 fn to_ascii_digit(c: char) -> char {
     let zero = match c {
         '\u{0660}'..='\u{0669}' => 0x0660,
@@ -114,8 +113,7 @@ pub fn parse_resolution(text: &str) -> Option<Resolution> {
     Some(Resolution::new(width.parse().ok()?, height.parse().ok()?))
 }
 
-/// Parses a stored config key (`1920x1080`) the way the original did with
-/// `split("x")` and `int()`. Malformed entries give `None`.
+/// Parses a stored config key (`1920x1080`). Malformed entries give `None`.
 pub fn parse_key(key: &str) -> Option<Resolution> {
     let (w, h) = key.split_once('x')?;
     if h.contains('x') {
@@ -160,7 +158,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_what_the_original_pattern_rejects() {
+    fn rejects_bad_input() {
         for bad in [
             "",
             "1440",

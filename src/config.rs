@@ -1,9 +1,7 @@
 //! Settings file and log file, both kept in `%LOCALAPPDATA%\Valorant Resolution Changer`.
 //!
-//! The file format is the same `config.json` the Python version wrote, so
-//! existing settings carry over: on first run, `config.json` is copied from
-//! the old `%LOCALAPPDATA%\Valorant Res Changer` folder. Keys: `theme`,
-//! `hotkey`, `native_res`, `stretched_res` and `custom_resolutions`.
+//! Keys in `config.json`: `theme`, `hotkey`, `native_res`, `stretched_res` and
+//! `custom_resolutions`.
 
 use std::fs::{self, OpenOptions};
 use std::io::Write as _;
@@ -13,9 +11,6 @@ use std::sync::OnceLock;
 use serde_json::{Map, Value};
 
 use crate::APP_NAME;
-
-/// Data folder name used before the app was renamed (the Python app).
-const LEGACY_DIR_NAME: &str = "Valorant Res Changer";
 
 /// The whole settings object. Unknown keys are kept when saving.
 pub type Config = Map<String, Value>;
@@ -28,10 +23,8 @@ pub fn app_dir() -> &'static Path {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     DIR.get_or_init(|| {
         if let Some(local) = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()) {
-            let local = PathBuf::from(local);
-            let path = local.join(APP_NAME);
+            let path = PathBuf::from(local).join(APP_NAME);
             if fs::create_dir_all(&path).is_ok() {
-                migrate_legacy_config(&local.join(LEGACY_DIR_NAME), &path);
                 return path;
             }
         }
@@ -40,16 +33,6 @@ pub fn app_dir() -> &'static Path {
             .and_then(|exe| exe.parent().map(Path::to_path_buf))
             .unwrap_or_else(|| PathBuf::from("."))
     })
-}
-
-/// Copies `config.json` from the pre-rename data folder when the new folder
-/// has none yet. The old folder is left as it was.
-fn migrate_legacy_config(legacy_dir: &Path, new_dir: &Path) {
-    let old = legacy_dir.join("config.json");
-    let new = new_dir.join("config.json");
-    if !new.exists() && old.is_file() {
-        let _ = fs::copy(&old, &new);
-    }
 }
 
 pub fn config_path() -> PathBuf {
@@ -175,30 +158,6 @@ mod tests {
         assert_eq!(reloaded, cfg);
         let text = fs::read_to_string(&path).unwrap_or_default();
         assert!(text.contains("\n  \"hotkey\": \"F8\""), "{text}");
-    }
-
-    #[test]
-    fn migrates_legacy_config_once() {
-        let base = temp_file("migrate").with_file_name("");
-        let (old_dir, new_dir) = (base.join("old"), base.join("new"));
-        let _ = fs::remove_dir_all(&new_dir);
-        fs::create_dir_all(&old_dir).ok();
-        fs::create_dir_all(&new_dir).ok();
-        fs::write(old_dir.join("config.json"), r#"{"hotkey": "F8"}"#).ok();
-
-        migrate_legacy_config(&old_dir, &new_dir);
-        assert_eq!(
-            get_str(&load_from(&new_dir.join("config.json")), "hotkey"),
-            Some("F8")
-        );
-
-        // An existing new config is never overwritten.
-        fs::write(old_dir.join("config.json"), r#"{"hotkey": "F2"}"#).ok();
-        migrate_legacy_config(&old_dir, &new_dir);
-        assert_eq!(
-            get_str(&load_from(&new_dir.join("config.json")), "hotkey"),
-            Some("F8")
-        );
     }
 
     #[test]
